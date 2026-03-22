@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTR MASTER | YouTube Thumbnail Designer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;900&display=swap');
+
+        :root {
+            --neon-primary: #00ffaa;
+            --neon-secondary: #0088ff;
+            --bg-dark: #050505;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-dark);
+            color: #fff;
+            scroll-behavior: smooth;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--neon-primary);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px -10px rgba(0, 255, 170, 0.2);
+        }
+
+        /* Special class for the popular pricing card to stand out by default */
+        .glass-card.popular {
+            background: rgba(0, 255, 170, 0.05);
+            border-color: var(--neon-primary);
+            box-shadow: 0 0 40px -15px rgba(0, 255, 170, 0.3);
+            transform: scale(1.02);
+        }
+        
+        .glass-card.popular:hover {
+            transform: scale(1.05) translateY(-5px);
+            box-shadow: 0 15px 40px -10px rgba(0, 255, 170, 0.4);
+        }
+
+        .neon-glow {
+            text-shadow: 0 0 15px var(--neon-primary);
+        }
+
+        .btn-outline {
+            border: 2px solid var(--neon-primary);
+            color: var(--neon-primary);
+            position: relative;
+            z-index: 1;
+            transition: 0.3s;
+        }
+
+        .btn-outline::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 0; height: 100%;
+            background: var(--neon-primary);
+            transition: 0.3s;
+            z-index: -1;
+        }
+
+        .btn-outline:hover::before { width: 100%; }
+        .btn-outline:hover { color: #000; box-shadow: 0 0 20px var(--neon-primary); }
+
+        .filter-btn.active {
+            background: var(--neon-primary);
+            color: #000;
+            box-shadow: 0 0 15px var(--neon-primary);
+        }
+
+        /* Custom Slider Styling */
+        .slider-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+        
+        .slider-before, .slider-after {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .slider-after {
+            width: 50%;
+            z-index: 2;
+            border-right: 3px solid var(--neon-primary);
+        }
+
+        .handle {
+            position: absolute;
+            top: 0; left: 50%; bottom: 0;
+            width: 4px; background: var(--neon-primary);
+            z-index: 3; cursor: ew-resize;
+            transform: translateX(-50%);
+        }
+
+        .handle::after {
+            content: '↔';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px; height: 40px;
+            background: var(--neon-primary);
+            color: #000; border-radius: 50%;
+            display: grid; place-items: center; font-weight: bold;
+        }
+
+        .modal-active { overflow: hidden; }
+        
+        /* Email Bar specific animations */
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 0.5; }
+        }
+        .animate-pulse-glow {
+            animation: pulse-glow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- Nav -->
+    <nav class="fixed top-0 w-full z-50 px-6 py-4 flex justify-between items-center bg-black/50 backdrop-blur-md border-b border-white/5">
+        <div class="text-2xl font-black tracking-tighter">
+            <span class="text-white">LEVEL</span><span class="text-[var(--neon-primary)]">UP</span>
+        </div>
+        <div class="hidden md:flex gap-8 text-sm font-medium uppercase tracking-widest">
+            <a href="#work" class="hover:text-[var(--neon-primary)] transition">Showcase</a>
+            <a href="#comparison" class="hover:text-[var(--neon-primary)] transition">Impact</a>
+            <a href="#pricing" class="hover:text-[var(--neon-primary)] transition">Pricing</a>
+            <a href="#contact" class="text-[var(--neon-primary)]">Start Project</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="min-h-screen flex flex-col justify-center items-center px-6 relative">
+        <div class="absolute w-[500px] h-[500px] bg-[var(--neon-primary)]/10 rounded-full blur-[120px] -z-10 top-20"></div>
+        
+        <h1 class="text-6xl md:text-9xl font-black text-center mb-6 leading-none uppercase">
+            High CTR <br>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-[var(--neon-primary)] to-[var(--neon-secondary)]">Thumbnails</span>
+        </h1>
+        <p class="text-gray-400 text-center max-w-2xl mb-12 text-lg md:text-xl">
+            I don't just design graphics. I engineer human psychology to force viewers to click your videos.
+        </p>
+        <div class="flex flex-col md:flex-row gap-6">
+            <a href="#work" class="btn-outline px-12 py-4 rounded-full font-bold uppercase tracking-widest">View Portfolio</a>
+            <a href="#contact" class="bg-white text-black px-12 py-4 rounded-full font-bold uppercase tracking-widest hover:scale-105 transition">Order Now</a>
+        </div>
+    </section>
+
+    <!-- Work Section -->
+    <section id="work" class="py-24 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+                <div>
+                    <h2 class="text-4xl md:text-6xl font-black uppercase mb-2">My Showcase</h2>
+                    <p class="text-[var(--neon-primary)] font-medium">Filtered by high-performing niches</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button class="filter-btn active px-5 py-2 rounded-full border border-white/10 text-xs font-bold uppercase" onclick="filterGrid('all')">All</button>
+                    <button class="filter-btn px-5 py-2 rounded-full border border-white/10 text-xs font-bold uppercase" onclick="filterGrid('gaming')">Gaming</button>
+                    <button class="filter-btn px-5 py-2 rounded-full border border-white/10 text-xs font-bold uppercase" onclick="filterGrid('challenge')">Challenge</button>
+                    <button class="filter-btn px-5 py-2 rounded-full border border-white/10 text-xs font-bold uppercase" onclick="filterGrid('tech')">Tech/AI</button>
+                    <button class="filter-btn px-5 py-2 rounded-full border border-white/10 text-xs font-bold uppercase" onclick="filterGrid('edu')">Educational</button>
+                    <button class="filter-btn px-5 py-2 rounded-full border border-white/10 text-xs font-bold uppercase" onclick="filterGrid('mystery')">Mystery</button>
+                    <button class="filter-btn px-5 py-2 rounded-full border border-white/10 text-xs font-bold uppercase" onclick="filterGrid('reaction')">Reaction</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="portfolio-grid">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Impact Comparison -->
+    <section id="comparison" class="py-24 px-6 bg-[#080808]">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row gap-20 items-center">
+            <div class="lg:w-1/2">
+                <span class="text-[var(--neon-primary)] font-bold tracking-widest uppercase text-sm">Visual Evolution</span>
+                <h2 class="text-5xl md:text-7xl font-black uppercase mt-4 mb-8 leading-tight">Better Visuals <br> <span class="text-white/20">More Money.</span></h2>
+                <div class="space-y-6">
+                    <div class="flex gap-4">
+                        <div class="w-12 h-12 glass-card rounded-lg flex items-center justify-center text-[var(--neon-primary)]">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-xl">High Intensity Colors</h4>
+                            <p class="text-gray-500">Optimized to pop against both dark and light mode YouTube UI.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="w-12 h-12 glass-card rounded-lg flex items-center justify-center text-[var(--neon-primary)]">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-xl">Rule of Thirds Focus</h4>
+                            <p class="text-gray-500">I guide the viewer's eye exactly where you want it to go.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="lg:w-1/2 w-full">
+                <div class="slider-wrapper glass-card p-2" id="comparison-slider">
+                    <div class="slider-before" style="background-image: url('1000036172.png');"></div>
+                    <div class="slider-after" id="slider-after" style="background-image: url('1000036831.png');"></div>
+                    <div class="handle" id="slider-handle"></div>
+                </div>
+                <p class="text-center mt-4 text-xs text-gray-500 font-bold uppercase tracking-tighter">Slide to see the transformation</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Redesigned Pricing -->
+    <section id="pricing" class="py-24 px-6 relative">
+        <!-- Ambient Background Glow -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 bg-[var(--neon-primary)]/5 rounded-full blur-[150px] -z-10 pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-6xl font-black uppercase tracking-tight">Investment</h2>
+                <p class="text-[var(--neon-primary)] mt-3 font-medium tracking-wide">Pick the fuel for your channel's growth</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8 items-center">
+                
+                <!-- SECTION 1: STARTER PACK -->
+                <div class="glass-card p-10 rounded-2xl flex flex-col h-full mt-4 md:mt-0">
+                    <h3 class="text-2xl font-bold mb-2 uppercase tracking-wide text-white/90">STARTER PACK</h3>
+                    <div class="h-1 w-12 bg-white/20 rounded-full mb-6"></div>
+                    <div class="text-5xl font-black mb-2 flex items-baseline gap-2">
+                        ₹99
+                    </div>
+                    <span class="text-sm text-gray-500 font-medium mb-10 tracking-wider uppercase">/ Thumbnail</span>
+                    
+                    <ul class="space-y-4 mb-12 flex-grow text-gray-300 font-medium">
+                        <li class="flex items-start"><i class="fas fa-check text-[var(--neon-primary)] mt-1 mr-3 text-sm"></i> 1 High CTR Thumbnail</li>
+                        <li class="flex items-start"><i class="fas fa-check text-[var(--neon-primary)] mt-1 mr-3 text-sm"></i> Basic Color Grading</li>
+                        <li class="flex items-start"><i class="fas fa-check text-[var(--neon-primary)] mt-1 mr-3 text-sm"></i> Text Highlighting (Bold + Clean)</li>
+                        <li class="flex items-start"><i class="fas fa-check text-[var(--neon-primary)] mt-1 mr-3 text-sm"></i> 24–48h Delivery</li>
+                        <li class="flex items-start"><i class="fas fa-check text-[var(--neon-primary)] mt-1 mr-3 text-sm"></i> 1 Revision</li>
+                    </ul>
+                    <a href="#contact" class="btn-outline text-center py-4 rounded-xl font-black tracking-widest">GET STARTED</a>
+                </div>
+
+                <!-- SECTION 2: GROWTH PACK (MOST POPULAR) -->
+                <div class="glass-card popular p-10 rounded-2xl flex flex-col relative h-[105%] z-10 border-2">
+                    <div class="absolute -top-5 left-1/2 -translate-x-1/2 bg-[var(--neon-primary)] text-black px-6 py-2 rounded-full text-xs font-black uppercase tracking-widest shadow-[0_0_20px_rgba(0,255,170,0.5)]">
+                        Most Popular
+                    </div>
+                    
+                    <h3 class="text-2xl font-bold mb-2 uppercase tracking-wide text-white">GROWTH PACK</h3>
+                    <div class="h-1 w-12 bg-[var(--neon-primary)] rounded-full mb-6"></div>
+                    
+                    <div class="text-5xl font-black mb-2 flex items-baseline gap-2">
+                        ₹599
+                    </div>
+                    <span class="text-sm text-[var(--neon-primary)] font-bold mb-10 tracking-wider uppercase">/ 5 Thumbnails</span>
+                    
+                    <ul class="space-y-4 mb-12 flex-grow text-white font-medium">
+                        <li class="flex items-start"><i class="fas fa-check text-[var(--neon-primary)] mt-1 mr-3 text-sm drop-shadow-[0_0_5px_rgba(0,255,170,0.8)]"></i> 5 High Quality Thumbnails</li>
+                        <li class="flex items-start"><i class="fas fa-check text-[var(--neon-primary)] mt-1 mr-3 text-sm drop-shadow-[0_0_5px_rgba(0,255,170,0.8)]"></i> Advanced Color Grading</li>
+                        <li class="flex items-start"><i class="fas fa-check text-[var(--neon-primary)] mt-1 mr-3 text-sm drop-shadow-[0_0_5px_rgba(0,255,170,0.8)]"></i> Clickbait Style Design</li>
+                        <li class="flex items-start"><i class="fas fa-check text-[var(--neon-primary)] mt-1 mr-3 text-sm drop-shadow-[0_0_5px_rgba(0,255,170,0.8)]"></i> Facial Expression Enhancement</li>
+                        <li class="flex items-start"><i class="fas fa-check text-[var(--neon-primary)] mt-1 mr-3 text-sm drop-shadow-[0_0_5px_rgba(0,255,170,0.8)]"></i> 2 Revisions per thumbnail</li>
+                        <li class="flex items-start"><i class="fas fa-check text-[var(--neon-primary)] mt-1 mr-3 text-sm drop-shadow-[0_0_5px_rgba(0,255,170,0.8)]"></i> 24h Fast Delivery</li>
+                    </ul>
+                    <a href="#contact" class="bg-[var(--neon-primary)] text-black text-center py-4 rounded-xl font-black tracking-widest shadow-[0_0_20px_rgba(0,255,170,0.3)] hover:bg-white hover:shadow-[0_0_30px_rgba(255,255,255,0.4)] transition-all duration-300">ORDER NOW</a>
+                </div>
+
+                <!-- SECTION 3: PRO PACK -->
+                <div class="glass-card p-10 rounded-2xl flex flex-col h-full mt-4 md:mt-0">
+                    <h3 class="text-2xl font-bold mb-2 uppercase tracking-wide text-white/90">PRO PACK</h3>
+                    <div class="h-1 w-12 bg-white/20 rounded-full mb-6"></div>
+                    
+                    <div class="text-5xl font-black mb-2 flex items-baseline gap-2">
+                        ₹1599
+                    </div>
+                    <span class="text-sm text-gray-500 font-medium mb-10 tracking-wider uppercase">/ 12 Thumbnails</span>
+                    
+                    <ul class="space-y-4 mb-12 flex-grow text-gray-300 font-medium">
+                        <li class="flex items-start"><i class="fas fa-check text-[var(--neon-primary)] mt-1 mr-3 text-sm"></i> 12 Premium Thumbnails</li>
+                        <li class="flex items-start"><i class="fas fa-check text-[var(--neon-primary)] mt-1 mr-3 text-sm"></i> Viral CTR Optimized Design</li>
+                        <li class="flex items-start"><i class="fas fa-check text-[var(--neon-primary)] mt-1 mr-3 text-sm"></i> Advanced Effects (Glow, Shadows)</li>
+                        <li class="flex items-start"><i class="fas fa-check text-[var(--neon-primary)] mt-1 mr-3 text-sm"></i> Custom Branding Style</li>
+                        <li class="flex items-start"><i class="fas fa-check text-[var(--neon-primary)] mt-1 mr-3 text-sm"></i> Unlimited Revisions</li>
+                        <li class="flex items-start"><i class="fas fa-check text-[var(--neon-primary)] mt-1 mr-3 text-sm"></i> Priority Delivery</li>
+                    </ul>
+                    <a href="#contact" class="btn-outline text-center py-4 rounded-xl font-black tracking-widest">GET STARTED</a>
+                </div>
+                
+            </div>
+        </div>
+    </section>
+
+    <!-- PERFECTED Contact Section -->
+    <section id="contact" class="py-24 px-6 relative overflow-hidden">
+        <!-- Background Ambient Glow -->
+        <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-t from-[var(--neon-primary)]/20 to-transparent blur-[120px] -z-10 pointer-events-none"></div>
+
+        <div class="max-w-4xl mx-auto bg-[#0a0a0a] border border-white/10 p-10 md:p-16 rounded-[2.5rem] text-center relative group hover:border-[var(--neon-primary)]/30 transition-colors duration-500 shadow-2xl">
+            
+            <h2 class="text-4xl md:text-6xl font-black uppercase mb-4 tracking-tight">Let's Break The <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-[var(--neon-primary)] to-[var(--neon-secondary)]">Algorithm.</span></h2>
+            <p class="text-gray-400 mb-12 text-lg md:text-xl font-light">Send me your video concept and I'll engineer a thumbnail that dominates the feed.</p>
+            
+            <!-- Perfected Email UI Bar -->
+            <div class="relative max-w-2xl mx-auto">
+                <!-- Glowing effect behind the bar -->
+                <div class="absolute -inset-1 bg-gradient-to-r from-[var(--neon-primary)] to-[var(--neon-secondary)] rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200 animate-pulse-glow"></div>
+                
+                <!-- The Bar Itself -->
+                <div class="relative flex flex-col md:flex-row items-center justify-between bg-black rounded-2xl p-2 md:pl-8 border border-white/10">
+                    
+                    <!-- Email Display -->
+                    <div class="flex items-center gap-4 py-4 md:py-0 w-full justify-center md:justify-start">
+                        <div class="w-10 h-10 rounded-full bg-[var(--neon-primary)]/10 flex items-center justify-center">
+                            <i class="fas fa-envelope text-[var(--neon-primary)]"></i>
+                        </div>
+                        <a href="mailto:your.email@example.com" class="text-lg md:text-2xl font-bold tracking-wide hover:text-[var(--neon-primary)] transition-colors truncate">
+                              thumbnailshop09@gmail.com
+                        </a>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex w-full md:w-auto gap-2 mt-2 md:mt-0">
+                        <a href="mailto:thumbnailshop09@gmail.com" class="flex-1 md:flex-none bg-[var(--neon-primary)] text-black px-8 py-4 rounded-xl font-black uppercase tracking-widest hover:bg-white transition-all text-center flex items-center justify-center gap-2">
+                            <i class="fas fa-paper-plane"></i> Send
+                        </a>
+                        <button onclick="copyEmail()" id="copy-btn" class="bg-white/5 hover:bg-white/10 text-white px-5 py-4 rounded-xl font-bold transition-all border border-white/10 flex items-center justify-center group/btn" title="Copy Email">
+                            <i class="far fa-copy group-hover/btn:scale-110 transition-transform"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-gray-500 text-xs mt-8 font-bold tracking-[0.2em] uppercase">Direct Line To My Inbox</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-white/5 text-center text-gray-600 text-xs tracking-widest uppercase font-bold">
+        <p>&copy; 2026 LEVELUP DESIGNS. DOMINATE THE FEED.</p>
+    </footer>
+
+    <!-- Image Modal -->
+    <div id="modal" class="fixed inset-0 z-[100] bg-black/95 backdrop-blur-sm hidden items-center justify-center p-6" onclick="closeModal()">
+        <img id="modal-img" src="" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl border border-white/10">
+    </div>
+
+    <script>
+        const thumbnails = [
+            { id: 1, cat: 'gaming', title: 'Scariest Minecraft Night', img: '1000036838.png' },
+            { id: 2, cat: 'gaming', title: 'Building Challenge', img: '1000036837.png' },
+            { id: 3, cat: 'edu', title: 'Extreme Focus Guide', img: '1000036810.jpg' },
+            { id: 4, cat: 'tech', title: 'Mind-Reading AI', img: '1000036809.png' },
+            { id: 5, cat: 'tech', title: '$10,000+ Month Secret', img: '1000036808.jpg' },
+            { id: 6, cat: 'tech', title: 'Trending AI Niche', img: '1000036807.png' },
+            { id: 7, cat: 'mystery', title: 'Deep Sea Discovery', img: '1000036740.jpg' },
+            { id: 8, cat: 'gaming', title: 'Dragon Adventures', img: '1000036739.jpg' },
+            { id: 9, cat: 'tech', title: 'AI Video Gen Tool', img: '1000036171.png' },
+            { id: 10, cat: 'reaction', title: '100k Subs Milestone', img: '1000036165.jpg' }
+        ];
+
+        function renderGallery(items) {
+            const grid = document.getElementById('portfolio-grid');
+            grid.innerHTML = items.map(item => `
+                <div class="glass-card overflow-hidden group relative aspect-video cursor-zoom-in" onclick="openModal('${item.img}')">
+                    <img src="${item.img}" alt="${item.title}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-6 flex flex-col justify-end">
+                        <span class="text-[var(--neon-primary)] text-[10px] uppercase font-black tracking-widest">${item.cat}</span>
+                        <h4 class="font-bold text-xl">${item.title}</h4>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterGrid(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.toLowerCase().includes(category) || (category === 'all' && btn.textContent === 'ALL'));
+            });
+
+            if(category === 'all') {
+                renderGallery(thumbnails);
+            } else {
+                renderGallery(thumbnails.filter(t => t.cat === category));
+            }
+        }
+
+        // Modal functions
+        function openModal(src) {
+            document.getElementById('modal-img').src = src;
+            document.getElementById('modal').style.display = 'flex';
+            document.body.classList.add('modal-active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+            document.body.classList.remove('modal-active');
+        }
+
+        // Before/After Slider Logic
+        const slider = document.getElementById('comparison-slider');
+        const afterImg = document.getElementById('slider-after');
+        const handle = document.getElementById('slider-handle');
+
+        function moveSlider(e) {
+            const rect = slider.getBoundingClientRect();
+            let x = (e.clientX || e.touches[0].clientX) - rect.left;
+            let percent = (x / rect.width) * 100;
+            
+            if (percent < 0) percent = 0;
+            if (percent > 100) percent = 100;
+
+            afterImg.style.width = percent + '%';
+            handle.style.left = percent + '%';
+        }
+
+        slider.addEventListener('mousemove', moveSlider);
+        slider.addEventListener('touchmove', moveSlider);
+
+        // Copy Email Functionality
+        function copyEmail() {
+            const email = "thumbnailshop09@gmail.com";
+            
+            // Create temporary textarea to hold text (works better in iframes/certain browsers)
+            const textArea = document.createElement("textarea");
+            textArea.value = email;
+            document.body.appendChild(textArea);
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                
+                // Visual feedback on the button
+                const btn = document.getElementById('copy-btn');
+                const originalHTML = btn.innerHTML;
+                
+                btn.innerHTML = '<i class="fas fa-check text-[var(--neon-primary)] scale-110"></i>';
+                btn.classList.add('border-[var(--neon-primary)]', 'bg-[var(--neon-primary)]/10');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                    btn.classList.remove('border-[var(--neon-primary)]', 'bg-[var(--neon-primary)]/10');
+                }, 2000);
+                
+            } catch (err) {
+                console.error('Failed to copy', err);
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        // Initial render
+        window.onload = () => renderGallery(thumbnails);
+    </script>
+</body>
+</html>
